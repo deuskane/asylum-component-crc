@@ -325,13 +325,25 @@ The testbench was validated with 25 RTL mutants (scratch copies of `crc_core`, `
 |--------|----------|-------------|
 | `default` | `sbi_crc` | HDL fileset + CSR generation (not a simulation) |
 | `sim_crc16_x25` | `tb_crc` | Reference configuration CRC-16/X-25 (`CFG=5`): build and elaboration only (`TESTS_LIST` empty) |
-| `sim_crc16_x25_<name>` | `tb_crc` | One target per scenario with CRC-16/X-25: `sim_crc16_x25_core_default`, `_reset_values`, `_register_access`, `_check_value`, `_latency`, `_seed_after_data`, `_random`, `_async_reset` (115 checks in all) |
-| `sim_<crc>` | `tb_crc` | One target per other configuration, every scenario: `sim_crc8_smbus`, `sim_crc8_i432`, `sim_crc16_ccitt_false`, `sim_crc16_genibus`, `sim_crc16_arc`, `sim_crc16_modbus`, `sim_crc16_arc_shift_right`, `sim_crc5_usb` (115 checks each), `sim_crc16_xmodem_data16` (103 checks) |
+| `sim_<crc>_<name>` | `tb_crc` | One target per configuration and scenario (table below), e.g. `sim_crc16_x25_check_value`, `sim_crc16_modbus_random` |
 | `lint_ghdl` | `asylum.sbi_crc_wrapper` | GHDL `-Wall` analysis and elaboration of [syn/sbi_crc_wrapper.vhd](syn/sbi_crc_wrapper.vhd) |
 | `lint_ghdl_synth_<config>` | `asylum.sbi_crc_wrapper` | `ghdl --synth` check for 6 generic configurations: `default`, `crc8_smbus`, `crc16_modbus`, `crc16_arc_right`, `crc5_usb`, `crc16_data16` |
 | `syn_<config>` | `asylum.sbi_crc_wrapper` | Synthesis with Yosys, Artix-7 and sky130 (see [Resources](#resources)), same 6 configurations as `lint_ghdl_synth_<config>` |
 
-The reference configuration (CRC-16/X-25: `REFLECT_IN`, `REFLECT_OUT`, `XOR_OUT` and a non-zero seed) has a build-only base target and one target per scenario: one CI job per scenario, a failure is isolated. Every other configuration has one target that runs the whole list: the `TEST <i>/<N>` header names a failing scenario. FuseSoC replaces the `parameters` list of an inherited target, so each target repeats `CFG`.
+Each scenario of each configuration is its own target `sim_<crc>_<name>`, `<name>` one of the 8 scenarios above: one CI job per scenario, a failure is isolated. The reference configuration (CRC-16/X-25: `REFLECT_IN`, `REFLECT_OUT`, `XOR_OUT` and a non-zero seed) also has the build-only base target. FuseSoC replaces the `parameters` list of an inherited target, so each target repeats `CFG`.
+
+| `CFG` | Targets | Checks (8 scenarios) |
+|-------|---------|----------------------|
+| 0 | `sim_crc8_smbus_<name>` | 115 |
+| 1 | `sim_crc8_i432_<name>` | 115 |
+| 2 | `sim_crc16_ccitt_false_<name>` | 115 |
+| 3 | `sim_crc16_genibus_<name>` | 115 |
+| 4 | `sim_crc16_arc_<name>` | 115 |
+| 5 | `sim_crc16_x25_<name>` (reference) | 115 |
+| 6 | `sim_crc16_modbus_<name>` | 115 |
+| 7 | `sim_crc16_arc_shift_right_<name>` | 115 |
+| 8 | `sim_crc5_usb_<name>` | 115 |
+| 9 | `sim_crc16_xmodem_data16_<name>` | 103 |
 
 Every `sim_*`, `lint_*` and `syn_*` target is a job of the [GitHub CI](https://github.com/deuskane/asylum-component-crc/actions/workflows/ci.yml), run in the [asylum-env](https://github.com/deuskane/asylum-ci) image (GHDL, FuseSoC, UVVM, Yosys). The `sim`, `lint` and `syn` badges count the passed and failed targets of the last run on `main`.
 
@@ -342,11 +354,11 @@ From a clone of [asylum-project](https://github.com/deuskane/asylum-project) (GH
 ```bash
 make help                        # variables, rules and targets
 make sim_crc16_x25_random        # one scenario, log in log/
-make sim_crc16_modbus            # every scenario of a configuration
+make sim_crc16_modbus_random     # one scenario of another configuration
 make nonreg_sim                  # every sim_* target
 make nonreg_lint                 # every lint_* target
 make nonreg_syn                  # every syn_* target (Yosys, figures of Resources)
-make TARGETS_FILTER=^sim_crc16_x25 nonreg_sim
+make TARGETS_FILTER=^sim_crc16_x25 nonreg_sim   # every scenario of a configuration
 ```
 
 To run a list of scenarios, or another configuration, build the testbench once, then run without recompiling, with FuseSoC (same `--build-root` and `--no-export` as the Makefile, so that the build of the target is reused; any generic of the target can be overridden after the VLNV):
@@ -363,7 +375,7 @@ cd build/asylum_component_crc_1.2.0/sim_crc16_x25-ghdl
 make run EXTRA_OPTIONS="-gTESTS_LIST=latency,random -gCFG=5"
 ```
 
-To add a scenario: a `tb_crc_<name>_pkg` package (in the `sim` fileset of [crc.core](crc.core)), its name in `C_TESTS` and its case in `run_test` of [tb_crc_tests_pkg](sim/crc/tb_crc_tests_pkg.vhd), a `sim_crc16_x25_<name>` target and the name in the `TESTS_LIST` of the other configurations, then `make mk/targets.txt` and `make ci_generate`. To add a configuration: an entry of `C_CRC_CFG` (increase `C_NB_CFG`) and a `sim_<crc>` target.
+To add a scenario: a `tb_crc_<name>_pkg` package (in the `sim` fileset of [crc.core](crc.core)), its name in `C_TESTS` and its case in `run_test` of [tb_crc_tests_pkg](sim/crc/tb_crc_tests_pkg.vhd), a `sim_<crc>_<name>` target for each configuration, then `make mk/targets.txt` and `make ci_generate`. To add a configuration: an entry of `C_CRC_CFG` (increase `C_NB_CFG`) and one `sim_<crc>_<name>` target per scenario.
 
 Outside the CI, GHDL writes a waveform `dut.fst`.
 
