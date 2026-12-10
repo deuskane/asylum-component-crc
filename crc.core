@@ -267,10 +267,10 @@ targets:
   # the catalogue in sim/crc/tb_crc_pkg.vhd) and the scenarios
   # (TESTS_LIST, empty : build and elaboration only) are chosen at run
   # time. Reference configuration CRC-16/X-25 (REFLECT_IN, REFLECT_OUT,
-  # XOR_OUT, init 0xFFFF) : sim_crc16_x25 (build only) and one
-  # sim_crc16_x25_<test> target per scenario ; every other configuration
-  # sim_<crc> runs the whole list. Each target repeats CFG : FuseSoC
-  # replaces the parameters list of an inherited target.
+  # XOR_OUT, init 0xFFFF) : sim_crc16_x25 (build only). Every
+  # configuration has one sim_<crc>_<test> target per scenario (a custom
+  # list : --TESTS_LIST=... on any of them). Each target repeats CFG :
+  # FuseSoC replaces the parameters list of an inherited target.
   #---------------------------------------
   sim_crc16_x25: &sim_crc
     << : *default
@@ -365,84 +365,651 @@ targets:
       - CFG=5
 
   #---------------------------------------
-  sim_crc8_smbus:
+  sim_crc8_smbus_core_default:
   #---------------------------------------
     << : *sim_crc
-    description     : Simulation of sbi_crc (UVVM) - CRC-8/SMBUS (poly 0x07) - every scenario
+    description     : Simulation of sbi_crc (UVVM) - CRC-8/SMBUS (poly 0x07) - crc_core alone, default generics (CRC-16/XMODEM, CRC-8/SMBUS), crc_o REFLECT_OUT then XOR_OUT
     parameters      :
-      - TESTS_LIST=core_default,reset_values,register_access,check_value,latency,seed_after_data,random,async_reset
+      - TESTS_LIST=core_default
       - CFG=0
 
   #---------------------------------------
-  sim_crc8_i432:
+  sim_crc8_smbus_reset_values:
   #---------------------------------------
     << : *sim_crc
-    description     : Simulation of sbi_crc (UVVM) - CRC-8/I-432-1 (poly 0x07, XOR_OUT 0x55) - every scenario
+    description     : Simulation of sbi_crc (UVVM) - CRC-8/SMBUS (poly 0x07) - reset values of data0, data1 and of the CRC
     parameters      :
-      - TESTS_LIST=core_default,reset_values,register_access,check_value,latency,seed_after_data,random,async_reset
+      - TESTS_LIST=reset_values
+      - CFG=0
+
+  #---------------------------------------
+  sim_crc8_smbus_register_access:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-8/SMBUS (poly 0x07) - data0 / data1 read back, crc0 / crc1 write the raw register and read the final CRC
+    parameters      :
+      - TESTS_LIST=register_access
+      - CFG=0
+
+  #---------------------------------------
+  sim_crc8_smbus_check_value:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-8/SMBUS (poly 0x07) - model and DUT against the catalogue check value of 123456789, CRC after each word
+    parameters      :
+      - TESTS_LIST=check_value
+      - CFG=0
+
+  #---------------------------------------
+  sim_crc8_smbus_latency:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-8/SMBUS (poly 0x07) - new CRC read by the access following the data0 write
+    parameters      :
+      - TESTS_LIST=latency
+      - CFG=0
+
+  #---------------------------------------
+  sim_crc8_smbus_seed_after_data:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-8/SMBUS (poly 0x07) - CRC byte written just after data0, the update of data0 is kept
+    parameters      :
+      - TESTS_LIST=seed_after_data
+      - CFG=0
+
+  #---------------------------------------
+  sim_crc8_smbus_random:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-8/SMBUS (poly 0x07) - 32 random messages, random init, random unused bits
+    parameters      :
+      - TESTS_LIST=random
+      - CFG=0
+
+  #---------------------------------------
+  sim_crc8_smbus_async_reset:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-8/SMBUS (poly 0x07) - asynchronous reset without clock edge
+    parameters      :
+      - TESTS_LIST=async_reset
+      - CFG=0
+
+  #---------------------------------------
+  sim_crc8_i432_core_default:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-8/I-432-1 (poly 0x07, XOR_OUT 0x55) - crc_core alone, default generics (CRC-16/XMODEM, CRC-8/SMBUS), crc_o REFLECT_OUT then XOR_OUT
+    parameters      :
+      - TESTS_LIST=core_default
       - CFG=1
 
   #---------------------------------------
-  sim_crc16_ccitt_false:
+  sim_crc8_i432_reset_values:
   #---------------------------------------
     << : *sim_crc
-    description     : Simulation of sbi_crc (UVVM) - CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF) - every scenario
+    description     : Simulation of sbi_crc (UVVM) - CRC-8/I-432-1 (poly 0x07, XOR_OUT 0x55) - reset values of data0, data1 and of the CRC
     parameters      :
-      - TESTS_LIST=core_default,reset_values,register_access,check_value,latency,seed_after_data,random,async_reset
+      - TESTS_LIST=reset_values
+      - CFG=1
+
+  #---------------------------------------
+  sim_crc8_i432_register_access:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-8/I-432-1 (poly 0x07, XOR_OUT 0x55) - data0 / data1 read back, crc0 / crc1 write the raw register and read the final CRC
+    parameters      :
+      - TESTS_LIST=register_access
+      - CFG=1
+
+  #---------------------------------------
+  sim_crc8_i432_check_value:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-8/I-432-1 (poly 0x07, XOR_OUT 0x55) - model and DUT against the catalogue check value of 123456789, CRC after each word
+    parameters      :
+      - TESTS_LIST=check_value
+      - CFG=1
+
+  #---------------------------------------
+  sim_crc8_i432_latency:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-8/I-432-1 (poly 0x07, XOR_OUT 0x55) - new CRC read by the access following the data0 write
+    parameters      :
+      - TESTS_LIST=latency
+      - CFG=1
+
+  #---------------------------------------
+  sim_crc8_i432_seed_after_data:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-8/I-432-1 (poly 0x07, XOR_OUT 0x55) - CRC byte written just after data0, the update of data0 is kept
+    parameters      :
+      - TESTS_LIST=seed_after_data
+      - CFG=1
+
+  #---------------------------------------
+  sim_crc8_i432_random:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-8/I-432-1 (poly 0x07, XOR_OUT 0x55) - 32 random messages, random init, random unused bits
+    parameters      :
+      - TESTS_LIST=random
+      - CFG=1
+
+  #---------------------------------------
+  sim_crc8_i432_async_reset:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-8/I-432-1 (poly 0x07, XOR_OUT 0x55) - asynchronous reset without clock edge
+    parameters      :
+      - TESTS_LIST=async_reset
+      - CFG=1
+
+  #---------------------------------------
+  sim_crc16_ccitt_false_core_default:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF) - crc_core alone, default generics (CRC-16/XMODEM, CRC-8/SMBUS), crc_o REFLECT_OUT then XOR_OUT
+    parameters      :
+      - TESTS_LIST=core_default
       - CFG=2
 
   #---------------------------------------
-  sim_crc16_genibus:
+  sim_crc16_ccitt_false_reset_values:
   #---------------------------------------
     << : *sim_crc
-    description     : Simulation of sbi_crc (UVVM) - CRC-16/GENIBUS (poly 0x1021, init 0xFFFF, XOR_OUT 0xFFFF) - every scenario
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF) - reset values of data0, data1 and of the CRC
     parameters      :
-      - TESTS_LIST=core_default,reset_values,register_access,check_value,latency,seed_after_data,random,async_reset
+      - TESTS_LIST=reset_values
+      - CFG=2
+
+  #---------------------------------------
+  sim_crc16_ccitt_false_register_access:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF) - data0 / data1 read back, crc0 / crc1 write the raw register and read the final CRC
+    parameters      :
+      - TESTS_LIST=register_access
+      - CFG=2
+
+  #---------------------------------------
+  sim_crc16_ccitt_false_check_value:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF) - model and DUT against the catalogue check value of 123456789, CRC after each word
+    parameters      :
+      - TESTS_LIST=check_value
+      - CFG=2
+
+  #---------------------------------------
+  sim_crc16_ccitt_false_latency:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF) - new CRC read by the access following the data0 write
+    parameters      :
+      - TESTS_LIST=latency
+      - CFG=2
+
+  #---------------------------------------
+  sim_crc16_ccitt_false_seed_after_data:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF) - CRC byte written just after data0, the update of data0 is kept
+    parameters      :
+      - TESTS_LIST=seed_after_data
+      - CFG=2
+
+  #---------------------------------------
+  sim_crc16_ccitt_false_random:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF) - 32 random messages, random init, random unused bits
+    parameters      :
+      - TESTS_LIST=random
+      - CFG=2
+
+  #---------------------------------------
+  sim_crc16_ccitt_false_async_reset:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF) - asynchronous reset without clock edge
+    parameters      :
+      - TESTS_LIST=async_reset
+      - CFG=2
+
+  #---------------------------------------
+  sim_crc16_genibus_core_default:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/GENIBUS (poly 0x1021, init 0xFFFF, XOR_OUT 0xFFFF) - crc_core alone, default generics (CRC-16/XMODEM, CRC-8/SMBUS), crc_o REFLECT_OUT then XOR_OUT
+    parameters      :
+      - TESTS_LIST=core_default
       - CFG=3
 
   #---------------------------------------
-  sim_crc16_arc:
+  sim_crc16_genibus_reset_values:
   #---------------------------------------
     << : *sim_crc
-    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005, shift left, REFLECT_IN/OUT) - every scenario
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/GENIBUS (poly 0x1021, init 0xFFFF, XOR_OUT 0xFFFF) - reset values of data0, data1 and of the CRC
     parameters      :
-      - TESTS_LIST=core_default,reset_values,register_access,check_value,latency,seed_after_data,random,async_reset
+      - TESTS_LIST=reset_values
+      - CFG=3
+
+  #---------------------------------------
+  sim_crc16_genibus_register_access:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/GENIBUS (poly 0x1021, init 0xFFFF, XOR_OUT 0xFFFF) - data0 / data1 read back, crc0 / crc1 write the raw register and read the final CRC
+    parameters      :
+      - TESTS_LIST=register_access
+      - CFG=3
+
+  #---------------------------------------
+  sim_crc16_genibus_check_value:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/GENIBUS (poly 0x1021, init 0xFFFF, XOR_OUT 0xFFFF) - model and DUT against the catalogue check value of 123456789, CRC after each word
+    parameters      :
+      - TESTS_LIST=check_value
+      - CFG=3
+
+  #---------------------------------------
+  sim_crc16_genibus_latency:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/GENIBUS (poly 0x1021, init 0xFFFF, XOR_OUT 0xFFFF) - new CRC read by the access following the data0 write
+    parameters      :
+      - TESTS_LIST=latency
+      - CFG=3
+
+  #---------------------------------------
+  sim_crc16_genibus_seed_after_data:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/GENIBUS (poly 0x1021, init 0xFFFF, XOR_OUT 0xFFFF) - CRC byte written just after data0, the update of data0 is kept
+    parameters      :
+      - TESTS_LIST=seed_after_data
+      - CFG=3
+
+  #---------------------------------------
+  sim_crc16_genibus_random:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/GENIBUS (poly 0x1021, init 0xFFFF, XOR_OUT 0xFFFF) - 32 random messages, random init, random unused bits
+    parameters      :
+      - TESTS_LIST=random
+      - CFG=3
+
+  #---------------------------------------
+  sim_crc16_genibus_async_reset:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/GENIBUS (poly 0x1021, init 0xFFFF, XOR_OUT 0xFFFF) - asynchronous reset without clock edge
+    parameters      :
+      - TESTS_LIST=async_reset
+      - CFG=3
+
+  #---------------------------------------
+  sim_crc16_arc_core_default:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005, shift left, REFLECT_IN/OUT) - crc_core alone, default generics (CRC-16/XMODEM, CRC-8/SMBUS), crc_o REFLECT_OUT then XOR_OUT
+    parameters      :
+      - TESTS_LIST=core_default
       - CFG=4
 
   #---------------------------------------
-  sim_crc16_modbus:
+  sim_crc16_arc_reset_values:
   #---------------------------------------
     << : *sim_crc
-    description     : Simulation of sbi_crc (UVVM) - CRC-16/MODBUS (poly 0xA001, shift right, LSB first, PicoSoC config) - every scenario
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005, shift left, REFLECT_IN/OUT) - reset values of data0, data1 and of the CRC
     parameters      :
-      - TESTS_LIST=core_default,reset_values,register_access,check_value,latency,seed_after_data,random,async_reset
+      - TESTS_LIST=reset_values
+      - CFG=4
+
+  #---------------------------------------
+  sim_crc16_arc_register_access:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005, shift left, REFLECT_IN/OUT) - data0 / data1 read back, crc0 / crc1 write the raw register and read the final CRC
+    parameters      :
+      - TESTS_LIST=register_access
+      - CFG=4
+
+  #---------------------------------------
+  sim_crc16_arc_check_value:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005, shift left, REFLECT_IN/OUT) - model and DUT against the catalogue check value of 123456789, CRC after each word
+    parameters      :
+      - TESTS_LIST=check_value
+      - CFG=4
+
+  #---------------------------------------
+  sim_crc16_arc_latency:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005, shift left, REFLECT_IN/OUT) - new CRC read by the access following the data0 write
+    parameters      :
+      - TESTS_LIST=latency
+      - CFG=4
+
+  #---------------------------------------
+  sim_crc16_arc_seed_after_data:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005, shift left, REFLECT_IN/OUT) - CRC byte written just after data0, the update of data0 is kept
+    parameters      :
+      - TESTS_LIST=seed_after_data
+      - CFG=4
+
+  #---------------------------------------
+  sim_crc16_arc_random:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005, shift left, REFLECT_IN/OUT) - 32 random messages, random init, random unused bits
+    parameters      :
+      - TESTS_LIST=random
+      - CFG=4
+
+  #---------------------------------------
+  sim_crc16_arc_async_reset:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005, shift left, REFLECT_IN/OUT) - asynchronous reset without clock edge
+    parameters      :
+      - TESTS_LIST=async_reset
+      - CFG=4
+
+  #---------------------------------------
+  sim_crc16_modbus_core_default:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/MODBUS (poly 0xA001, shift right, LSB first, PicoSoC config) - crc_core alone, default generics (CRC-16/XMODEM, CRC-8/SMBUS), crc_o REFLECT_OUT then XOR_OUT
+    parameters      :
+      - TESTS_LIST=core_default
       - CFG=6
 
   #---------------------------------------
-  sim_crc16_arc_shift_right:
+  sim_crc16_modbus_reset_values:
   #---------------------------------------
     << : *sim_crc
-    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005 reversed, shift right, REFLECT_IN) - every scenario
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/MODBUS (poly 0xA001, shift right, LSB first, PicoSoC config) - reset values of data0, data1 and of the CRC
     parameters      :
-      - TESTS_LIST=core_default,reset_values,register_access,check_value,latency,seed_after_data,random,async_reset
+      - TESTS_LIST=reset_values
+      - CFG=6
+
+  #---------------------------------------
+  sim_crc16_modbus_register_access:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/MODBUS (poly 0xA001, shift right, LSB first, PicoSoC config) - data0 / data1 read back, crc0 / crc1 write the raw register and read the final CRC
+    parameters      :
+      - TESTS_LIST=register_access
+      - CFG=6
+
+  #---------------------------------------
+  sim_crc16_modbus_check_value:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/MODBUS (poly 0xA001, shift right, LSB first, PicoSoC config) - model and DUT against the catalogue check value of 123456789, CRC after each word
+    parameters      :
+      - TESTS_LIST=check_value
+      - CFG=6
+
+  #---------------------------------------
+  sim_crc16_modbus_latency:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/MODBUS (poly 0xA001, shift right, LSB first, PicoSoC config) - new CRC read by the access following the data0 write
+    parameters      :
+      - TESTS_LIST=latency
+      - CFG=6
+
+  #---------------------------------------
+  sim_crc16_modbus_seed_after_data:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/MODBUS (poly 0xA001, shift right, LSB first, PicoSoC config) - CRC byte written just after data0, the update of data0 is kept
+    parameters      :
+      - TESTS_LIST=seed_after_data
+      - CFG=6
+
+  #---------------------------------------
+  sim_crc16_modbus_random:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/MODBUS (poly 0xA001, shift right, LSB first, PicoSoC config) - 32 random messages, random init, random unused bits
+    parameters      :
+      - TESTS_LIST=random
+      - CFG=6
+
+  #---------------------------------------
+  sim_crc16_modbus_async_reset:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/MODBUS (poly 0xA001, shift right, LSB first, PicoSoC config) - asynchronous reset without clock edge
+    parameters      :
+      - TESTS_LIST=async_reset
+      - CFG=6
+
+  #---------------------------------------
+  sim_crc16_arc_shift_right_core_default:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005 reversed, shift right, REFLECT_IN) - crc_core alone, default generics (CRC-16/XMODEM, CRC-8/SMBUS), crc_o REFLECT_OUT then XOR_OUT
+    parameters      :
+      - TESTS_LIST=core_default
       - CFG=7
 
   #---------------------------------------
-  sim_crc5_usb:
+  sim_crc16_arc_shift_right_reset_values:
   #---------------------------------------
     << : *sim_crc
-    description     : Simulation of sbi_crc (UVVM) - CRC-5/USB (WIDTH_CRC 5, REFLECT_IN/OUT, XOR_OUT 0x1F) - every scenario
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005 reversed, shift right, REFLECT_IN) - reset values of data0, data1 and of the CRC
     parameters      :
-      - TESTS_LIST=core_default,reset_values,register_access,check_value,latency,seed_after_data,random,async_reset
+      - TESTS_LIST=reset_values
+      - CFG=7
+
+  #---------------------------------------
+  sim_crc16_arc_shift_right_register_access:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005 reversed, shift right, REFLECT_IN) - data0 / data1 read back, crc0 / crc1 write the raw register and read the final CRC
+    parameters      :
+      - TESTS_LIST=register_access
+      - CFG=7
+
+  #---------------------------------------
+  sim_crc16_arc_shift_right_check_value:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005 reversed, shift right, REFLECT_IN) - model and DUT against the catalogue check value of 123456789, CRC after each word
+    parameters      :
+      - TESTS_LIST=check_value
+      - CFG=7
+
+  #---------------------------------------
+  sim_crc16_arc_shift_right_latency:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005 reversed, shift right, REFLECT_IN) - new CRC read by the access following the data0 write
+    parameters      :
+      - TESTS_LIST=latency
+      - CFG=7
+
+  #---------------------------------------
+  sim_crc16_arc_shift_right_seed_after_data:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005 reversed, shift right, REFLECT_IN) - CRC byte written just after data0, the update of data0 is kept
+    parameters      :
+      - TESTS_LIST=seed_after_data
+      - CFG=7
+
+  #---------------------------------------
+  sim_crc16_arc_shift_right_random:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005 reversed, shift right, REFLECT_IN) - 32 random messages, random init, random unused bits
+    parameters      :
+      - TESTS_LIST=random
+      - CFG=7
+
+  #---------------------------------------
+  sim_crc16_arc_shift_right_async_reset:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/ARC (poly 0x8005 reversed, shift right, REFLECT_IN) - asynchronous reset without clock edge
+    parameters      :
+      - TESTS_LIST=async_reset
+      - CFG=7
+
+  #---------------------------------------
+  sim_crc5_usb_core_default:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-5/USB (WIDTH_CRC 5, REFLECT_IN/OUT, XOR_OUT 0x1F) - crc_core alone, default generics (CRC-16/XMODEM, CRC-8/SMBUS), crc_o REFLECT_OUT then XOR_OUT
+    parameters      :
+      - TESTS_LIST=core_default
       - CFG=8
 
   #---------------------------------------
-  sim_crc16_xmodem_data16:
+  sim_crc5_usb_reset_values:
   #---------------------------------------
     << : *sim_crc
-    description     : Simulation of sbi_crc (UVVM) - CRC-16/XMODEM with WIDTH_DATA 16 - every scenario
+    description     : Simulation of sbi_crc (UVVM) - CRC-5/USB (WIDTH_CRC 5, REFLECT_IN/OUT, XOR_OUT 0x1F) - reset values of data0, data1 and of the CRC
     parameters      :
-      - TESTS_LIST=core_default,reset_values,register_access,check_value,latency,seed_after_data,random,async_reset
+      - TESTS_LIST=reset_values
+      - CFG=8
+
+  #---------------------------------------
+  sim_crc5_usb_register_access:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-5/USB (WIDTH_CRC 5, REFLECT_IN/OUT, XOR_OUT 0x1F) - data0 / data1 read back, crc0 / crc1 write the raw register and read the final CRC
+    parameters      :
+      - TESTS_LIST=register_access
+      - CFG=8
+
+  #---------------------------------------
+  sim_crc5_usb_check_value:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-5/USB (WIDTH_CRC 5, REFLECT_IN/OUT, XOR_OUT 0x1F) - model and DUT against the catalogue check value of 123456789, CRC after each word
+    parameters      :
+      - TESTS_LIST=check_value
+      - CFG=8
+
+  #---------------------------------------
+  sim_crc5_usb_latency:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-5/USB (WIDTH_CRC 5, REFLECT_IN/OUT, XOR_OUT 0x1F) - new CRC read by the access following the data0 write
+    parameters      :
+      - TESTS_LIST=latency
+      - CFG=8
+
+  #---------------------------------------
+  sim_crc5_usb_seed_after_data:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-5/USB (WIDTH_CRC 5, REFLECT_IN/OUT, XOR_OUT 0x1F) - CRC byte written just after data0, the update of data0 is kept
+    parameters      :
+      - TESTS_LIST=seed_after_data
+      - CFG=8
+
+  #---------------------------------------
+  sim_crc5_usb_random:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-5/USB (WIDTH_CRC 5, REFLECT_IN/OUT, XOR_OUT 0x1F) - 32 random messages, random init, random unused bits
+    parameters      :
+      - TESTS_LIST=random
+      - CFG=8
+
+  #---------------------------------------
+  sim_crc5_usb_async_reset:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-5/USB (WIDTH_CRC 5, REFLECT_IN/OUT, XOR_OUT 0x1F) - asynchronous reset without clock edge
+    parameters      :
+      - TESTS_LIST=async_reset
+      - CFG=8
+
+  #---------------------------------------
+  sim_crc16_xmodem_data16_core_default:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/XMODEM with WIDTH_DATA 16 - crc_core alone, default generics (CRC-16/XMODEM, CRC-8/SMBUS), crc_o REFLECT_OUT then XOR_OUT
+    parameters      :
+      - TESTS_LIST=core_default
+      - CFG=9
+
+  #---------------------------------------
+  sim_crc16_xmodem_data16_reset_values:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/XMODEM with WIDTH_DATA 16 - reset values of data0, data1 and of the CRC
+    parameters      :
+      - TESTS_LIST=reset_values
+      - CFG=9
+
+  #---------------------------------------
+  sim_crc16_xmodem_data16_register_access:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/XMODEM with WIDTH_DATA 16 - data0 / data1 read back, crc0 / crc1 write the raw register and read the final CRC
+    parameters      :
+      - TESTS_LIST=register_access
+      - CFG=9
+
+  #---------------------------------------
+  sim_crc16_xmodem_data16_check_value:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/XMODEM with WIDTH_DATA 16 - model and DUT on 123456789 as 16-bit words, CRC after each word (no catalogue value)
+    parameters      :
+      - TESTS_LIST=check_value
+      - CFG=9
+
+  #---------------------------------------
+  sim_crc16_xmodem_data16_latency:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/XMODEM with WIDTH_DATA 16 - new CRC read by the access following the data0 write
+    parameters      :
+      - TESTS_LIST=latency
+      - CFG=9
+
+  #---------------------------------------
+  sim_crc16_xmodem_data16_seed_after_data:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/XMODEM with WIDTH_DATA 16 - CRC byte written just after data0, the update of data0 is kept
+    parameters      :
+      - TESTS_LIST=seed_after_data
+      - CFG=9
+
+  #---------------------------------------
+  sim_crc16_xmodem_data16_random:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/XMODEM with WIDTH_DATA 16 - 32 random messages, random init, random unused bits
+    parameters      :
+      - TESTS_LIST=random
+      - CFG=9
+
+  #---------------------------------------
+  sim_crc16_xmodem_data16_async_reset:
+  #---------------------------------------
+    << : *sim_crc
+    description     : Simulation of sbi_crc (UVVM) - CRC-16/XMODEM with WIDTH_DATA 16 - asynchronous reset without clock edge
+    parameters      :
+      - TESTS_LIST=async_reset
       - CFG=9
 
 #=========================================
