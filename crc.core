@@ -21,9 +21,11 @@ CAPI=2:
 #                               add UVVM testbench and sim targets
 # 2026-11-16  1.2.0    mrosiere data0 : one write wait state, the next access reads the
 #                               new CRC (asylum:utils:generators >= 2.10.0)
+# 2026-12-10  1.2.1    mrosiere One sim target per scenario in every
+#                               configuration (sim_<crc>_<test>)
 #-----------------------------------------------------------------------------
 
-name        : asylum:component:crc:1.2.0
+name        : asylum:component:crc:1.2.1
 description : CRC Module
 
 #=========================================

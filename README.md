@@ -365,13 +365,13 @@ To run a list of scenarios, or another configuration, build the testbench once, 
 
 ```bash
 make sim_crc16_x25               # build and elaboration (TESTS_LIST empty)
-fusesoc --cores-root . run --build-root build --no-export --run --target sim_crc16_x25 asylum:component:crc:1.2.0 --TESTS_LIST=latency,random --CFG=8
+fusesoc --cores-root . run --build-root build --no-export --run --target sim_crc16_x25 asylum:component:crc:1.2.1 --TESTS_LIST=latency,random --CFG=8
 ```
 
 or in the build directory of the target. `EXTRA_OPTIONS` replaces every generic set by the target: repeat `CFG`, else its default value (2) applies:
 
 ```bash
-cd build/asylum_component_crc_1.2.0/sim_crc16_x25-ghdl
+cd build/asylum_component_crc_1.2.1/sim_crc16_x25-ghdl
 make run EXTRA_OPTIONS="-gTESTS_LIST=latency,random -gCFG=5"
 ```
 
