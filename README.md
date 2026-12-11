@@ -324,13 +324,13 @@ The testbench was validated with 25 RTL mutants (scratch copies of `crc_core`, `
 | Target | Toplevel | Description |
 |--------|----------|-------------|
 | `default` | `sbi_crc` | HDL fileset + CSR generation (not a simulation) |
-| `sim_crc16_x25` | `tb_crc` | Reference configuration CRC-16/X-25 (`CFG=5`): build and elaboration only (`TESTS_LIST` empty) |
+| `_sim_crc16_x25` | `tb_crc` | Reference configuration CRC-16/X-25 (`CFG=5`): build and elaboration only (`TESTS_LIST` empty, no check) |
 | `sim_<crc>_<name>` | `tb_crc` | One target per configuration and scenario (table below), e.g. `sim_crc16_x25_check_value`, `sim_crc16_modbus_random` |
 | `lint_ghdl` | `asylum.sbi_crc_wrapper` | GHDL `-Wall` analysis and elaboration of [syn/sbi_crc_wrapper.vhd](syn/sbi_crc_wrapper.vhd) |
 | `lint_ghdl_synth_<config>` | `asylum.sbi_crc_wrapper` | `ghdl --synth` check for 6 generic configurations: `default`, `crc8_smbus`, `crc16_modbus`, `crc16_arc_right`, `crc5_usb`, `crc16_data16` |
 | `syn_<config>` | `asylum.sbi_crc_wrapper` | Synthesis with Yosys, Artix-7 and sky130 (see [Resources](#resources)), same 6 configurations as `lint_ghdl_synth_<config>` |
 
-Each scenario of each configuration is its own target `sim_<crc>_<name>`, `<name>` one of the 8 scenarios above: one CI job per scenario, a failure is isolated. The reference configuration (CRC-16/X-25: `REFLECT_IN`, `REFLECT_OUT`, `XOR_OUT` and a non-zero seed) also has the build-only base target. FuseSoC replaces the `parameters` list of an inherited target, so each target repeats `CFG`.
+Each scenario of each configuration is its own target `sim_<crc>_<name>`, `<name>` one of the 8 scenarios above: one CI job per scenario, a failure is isolated. The reference configuration (CRC-16/X-25: `REFLECT_IN`, `REFLECT_OUT`, `XOR_OUT` and a non-zero seed) also has the build-only base target `_sim_crc16_x25`. FuseSoC replaces the `parameters` list of an inherited target, so each target repeats `CFG`.
 
 | `CFG` | Targets | Checks (8 scenarios) |
 |-------|---------|----------------------|
@@ -345,7 +345,7 @@ Each scenario of each configuration is its own target `sim_<crc>_<name>`, `<name
 | 8 | `sim_crc5_usb_<name>` | 115 |
 | 9 | `sim_crc16_xmodem_data16_<name>` | 103 |
 
-Every `sim_*`, `lint_*` and `syn_*` target is a job of the [GitHub CI](https://github.com/deuskane/asylum-component-crc/actions/workflows/ci.yml), run in the [asylum-env](https://github.com/deuskane/asylum-ci) image (GHDL, FuseSoC, UVVM, Yosys). The `sim`, `lint` and `syn` badges count the passed and failed targets of the last run on `main`.
+Every `sim_*`, `lint_*` and `syn_*` target is a job of the [GitHub CI](https://github.com/deuskane/asylum-component-crc/actions/workflows/ci.yml), run in the [asylum-env](https://github.com/deuskane/asylum-ci) image (GHDL, FuseSoC, UVVM, Yosys). The `sim`, `lint` and `syn` badges count the passed and failed targets of the last run on `main`. Build-only targets start with `_` (`_sim_crc16_x25`): they are not in the CI nor in `make nonreg_sim`, run them with `make _sim_<name>`.
 
 ### How to Run
 
@@ -364,14 +364,14 @@ make TARGETS_FILTER=^sim_crc16_x25 nonreg_sim   # every scenario of a configurat
 To run a list of scenarios, or another configuration, build the testbench once, then run without recompiling, with FuseSoC (same `--build-root` and `--no-export` as the Makefile, so that the build of the target is reused; any generic of the target can be overridden after the VLNV):
 
 ```bash
-make sim_crc16_x25               # build and elaboration (TESTS_LIST empty)
-fusesoc --cores-root . run --build-root build --no-export --run --target sim_crc16_x25 asylum:component:crc:1.2.1 --TESTS_LIST=latency,random --CFG=8
+make _sim_crc16_x25              # build and elaboration (TESTS_LIST empty)
+fusesoc --cores-root . run --build-root build --no-export --run --target _sim_crc16_x25 asylum:component:crc:1.2.1 --TESTS_LIST=latency,random --CFG=8
 ```
 
 or in the build directory of the target. `EXTRA_OPTIONS` replaces every generic set by the target: repeat `CFG`, else its default value (2) applies:
 
 ```bash
-cd build/asylum_component_crc_1.2.1/sim_crc16_x25-ghdl
+cd build/asylum_component_crc_1.2.1/_sim_crc16_x25-ghdl
 make run EXTRA_OPTIONS="-gTESTS_LIST=latency,random -gCFG=5"
 ```
 
