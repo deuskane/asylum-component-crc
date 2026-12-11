@@ -1,3 +1,4 @@
+_sim_crc16_x25                            : Simulation of sbi_crc (UVVM) - CRC-16/X-25 (poly 0x1021, init 0xFFFF, REFLECT_IN/OUT, XOR_OUT 0xFFFF) - build only (elaboration, no check), leading _ keeps it out of the CI and of nonreg_sim (scenarios of TESTS_LIST)
 default                                   : Default Target
 lint_ghdl                                 : Lint with GHDL (-Wall analysis and elaboration of sbi_crc_wrapper)
 lint_ghdl_synth_crc16_arc_right           : Synthesis check of sbi_crc_wrapper, CRC-16/ARC shift right
@@ -46,7 +47,6 @@ sim_crc16_modbus_random                   : Simulation of sbi_crc (UVVM) - CRC-1
 sim_crc16_modbus_register_access          : Simulation of sbi_crc (UVVM) - CRC-16/MODBUS (poly 0xA001, shift right, LSB first, PicoSoC config) - data0 / data1 read back, crc0 / crc1 write the raw register and read the final CRC
 sim_crc16_modbus_reset_values             : Simulation of sbi_crc (UVVM) - CRC-16/MODBUS (poly 0xA001, shift right, LSB first, PicoSoC config) - reset values of data0, data1 and of the CRC
 sim_crc16_modbus_seed_after_data          : Simulation of sbi_crc (UVVM) - CRC-16/MODBUS (poly 0xA001, shift right, LSB first, PicoSoC config) - CRC byte written just after data0, the update of data0 is kept
-sim_crc16_x25                             : Simulation of sbi_crc (UVVM) - CRC-16/X-25 (poly 0x1021, init 0xFFFF, REFLECT_IN/OUT, XOR_OUT 0xFFFF) - build only (scenarios of TESTS_LIST)
 sim_crc16_x25_async_reset                 : Simulation of sbi_crc (UVVM) - CRC-16/X-25 - asynchronous reset without clock edge
 sim_crc16_x25_check_value                 : Simulation of sbi_crc (UVVM) - CRC-16/X-25 - model and DUT against the catalogue check value of 123456789, CRC after each word
 sim_crc16_x25_core_default                : Simulation of sbi_crc (UVVM) - CRC-16/X-25 - crc_core alone, default generics (CRC-16/XMODEM, CRC-8/SMBUS), crc_o REFLECT_OUT then XOR_OUT
